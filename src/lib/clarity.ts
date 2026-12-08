@@ -12,7 +12,7 @@ export function allowsClarity(hostname: string, pathname: string, userAgent = ''
 }
 
 export function clarityEventForPurchase(event: string) {
-  return ({ AmazonClick: 'amazon_click', EbookClick: 'kindle_click', FlipkartClick: 'flipkart_click', OrderClick: 'signed_copy_click' } as Record<string, string>)[event];
+  return ({ AmazonClick: 'amazon_click', AmazonIntlClick: 'amazon_click', EbookClick: 'kindle_click', FlipkartClick: 'flipkart_click', OrderClick: 'signed_copy_click' } as Record<string, string>)[event];
 }
 
 export function trackClarityEvent(name: string, target: ClarityTarget | undefined = typeof window === 'undefined' ? undefined : window as ClarityTarget) {

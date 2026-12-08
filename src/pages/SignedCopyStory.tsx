@@ -6,7 +6,7 @@ import SignedCopyOrderFlow from '@/components/SignedCopyOrderFlow';
 import VisitorCounter from '@/components/VisitorCounter';
 import { BOOK_TITLE, SIGNED_COPY_DELIVERY_TEXT, TOTAL_PRICE } from '@/config/book';
 import { READER_REVIEWS } from '@/data/readerReviews';
-import { getBrowserAmazonStore, trackPurchaseClick } from '@/lib/purchase';
+import { getBrowserAmazonStore, trackPurchaseClick, trackAmazonClick } from '@/lib/purchase';
 import { createOnceTracker, LADDER_BUTTON_EVENTS, selectLadderHook, stepFromHash, type LadderEvent } from '@/lib/storyLadder';
 
 const PASSAGES: { bridge: string; paragraphs: string[]; after?: string }[] = [
@@ -176,7 +176,7 @@ const SignedCopyStory = () => {
               <SignedCopyOrderFlow placement="story" paymentPlacement="story_payment" />
             </section>
             <div className="site-container pb-4">
-              <a href={amazon.url} target="_blank" rel="noopener noreferrer" onClick={() => trackPurchaseClick('AmazonClick', 'story', amazon.store)} className="inline-flex min-h-[44px] items-center underline underline-offset-4">Prefer Amazon or Kindle? Get it there instead.</a>
+              <a href={amazon.url} target="_blank" rel="noopener noreferrer" onClick={() => trackAmazonClick('story', amazon)} className="inline-flex min-h-[44px] items-center underline underline-offset-4">Prefer Amazon or Kindle? Get it there instead.</a>
               <p className="text-sm text-lapis/70">As an Amazon Associate I earn from qualifying purchases.</p>
             </div>
           </>

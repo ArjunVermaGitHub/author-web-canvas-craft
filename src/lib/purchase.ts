@@ -1,5 +1,5 @@
 import { afterInteraction, clarityEventForPurchase, trackClarityEvent } from './clarity';
-import { AMAZON_URL, AMAZON_STORES, AMAZON_REGION_CODES, AMAZON_EBOOK_URL, AMAZON_EBOOK_INTL_URL } from '@/config/amazon';
+import { AMAZON_URL, AMAZON_STORES, AMAZON_REGION_CODES, AMAZON_EBOOK_URL, AMAZON_EBOOK_INTL_URL, isTaggedAmazonIndiaUrl } from '@/config/amazon';
 import { campaignTrackingData, getCampaignTrackingData } from './campaign.js';
 
 const TIMEZONE_REGIONS: Record<string, string> = {
@@ -43,7 +43,9 @@ type CampaignExtra = { utm_content?: string; utm_campaign?: string };
 type Pixel = (command: 'trackCustom', event: string, data: { placement: string; store?: string } & CampaignExtra) => void;
 const ATTRIBUTED_EVENTS = new Set(['CheckoutStarted', 'CheckoutFieldDone', 'CheckoutError', 'CheckoutAbandon', 'OrderClick', 'CharacterOpen', 'TrailerOpen', 'TrailerPlay', 'TrailerComplete', 'TrailerUnmute']);
 
-export function trackPurchaseClick(event: 'OrderClick' | 'AmazonClick' | 'FlipkartClick' | 'UpiAppClick' | 'EbookClick' | 'InstagramPopupShown' | 'InstagramFollowClick' | 'CheckoutStarted' | 'CheckoutFieldDone' | 'CheckoutError' | 'CheckoutAbandon' | 'LadderStart' | 'LadderRung1' | 'LadderRung2' | 'LadderRung3' | 'LadderOfferShown' | 'CharacterOpen' | 'TrailerOpen' | 'TrailerPlay' | 'TrailerComplete' | 'TrailerUnmute', placement: string, store?: string, pixel?: Pixel, extra?: CampaignExtra) {
+export function trackPurchaseClick(event: 'OrderClick' | 'AmazonClick' | 'AmazonIntlClick' | 'FlipkartClick' | 'UpiAppClick' | 'EbookClick' | 'InstagramPopupShown' | 'InstagramFollowClick' | 'CheckoutStarted' | 'CheckoutFieldDone' | 'CheckoutError' | 'CheckoutAbandon' | 'LadderStart' | 'LadderRung1' | 'LadderRung2' | 'LadderRung3' | 'LadderOfferShown' | 'CharacterOpen' | 'TrailerOpen' | 'TrailerPlay' | 'TrailerComplete' | 'TrailerUnmute', placement: string, store?: string, pixel?: Pixel, extra?: CampaignExtra) {
+  // AmazonClick is reserved for the India store; any other store is reported separately.
+  if (event === 'AmazonClick' && store !== 'India') event = 'AmazonIntlClick';
   const fbq = pixel ?? (typeof window === 'undefined' ? undefined : (window as Window & { fbq?: Pixel }).fbq);
   const clarityName = clarityEventForPurchase(event);
   if (clarityName) afterInteraction(() => trackClarityEvent(clarityName));
@@ -52,6 +54,33 @@ export function trackPurchaseClick(event: 'OrderClick' | 'AmazonClick' | 'Flipka
   Object.assign(data, ATTRIBUTED_EVENTS.has(event) ? getCampaignTrackingData() : {}, campaignTrackingData({ campaign: extra?.utm_campaign, content: extra?.utm_content }));
   const fire = () => { try { fbq('trackCustom', event, data); } catch { /* Tracking must not interrupt navigation. */ } };
   if (pixel) fire(); else afterInteraction(fire);
+}
+
+// AmazonClick means one thing only: a click to the tagged amazon.in paperback link. Every other Amazon store is AmazonIntlClick.
+export function amazonClickEvent(store: string | undefined, url: string): 'AmazonClick' | 'AmazonIntlClick' {
+  return store === 'India' && isTaggedAmazonIndiaUrl(url) ? 'AmazonClick' : 'AmazonIntlClick';
+}
+
+let amazonClickPage = '';
+const amazonClicksSeen = new Set<string>();
+function amazonPageKey() {
+  if (typeof window === 'undefined') return '';
+  try { return `${window.location?.pathname ?? ''}#${(window.history?.state as { key?: string } | null)?.key ?? ''}`; } catch { return ''; }
+}
+export function resetAmazonClickDedupe() { amazonClickPage = ''; amazonClicksSeen.clear(); }
+
+// Call only from an anchor's onClick. Counts each placement + store once per page view, so double taps and re-renders cannot inflate it.
+// Returns whether the click was counted; it never throws and never delays the link opening.
+export function trackAmazonClick(placement: string, amazon: { store: string; url: string }, pixel?: Pixel, extra?: CampaignExtra, pageKey?: string) {
+  try {
+    const page = pageKey ?? amazonPageKey();
+    if (page !== amazonClickPage) { amazonClickPage = page; amazonClicksSeen.clear(); }
+    const key = `${placement}|${amazon.store}`;
+    if (amazonClicksSeen.has(key)) return false;
+    amazonClicksSeen.add(key);
+    trackPurchaseClick(amazonClickEvent(amazon.store, amazon.url), placement, amazon.store, pixel, extra);
+    return true;
+  } catch { return false; /* Tracking must not interrupt navigation. */ }
 }
 
 type OrderPixel = (command: 'trackCustom', event: string, data: { placement: string; value: number; currency: 'INR'; order_id?: string } & CampaignExtra) => void;

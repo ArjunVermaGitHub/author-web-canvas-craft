@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import BookButton from './BookButton';
-import { getBrowserAmazonStore, trackPurchaseClick } from '@/lib/purchase';
+import { getBrowserAmazonStore, trackPurchaseClick, trackAmazonClick } from '@/lib/purchase';
 import { FACEBOOK_URL, FLIPKART_URL, INSTAGRAM_URL } from '@/config/book';
 import { useLocation } from 'react-router-dom';
 
@@ -34,7 +34,7 @@ export default function PurchaseButtons({ placement, children, className = '', s
       <BookButton href={pathname === '/shop' ? '#buy' : '/shop#buy'} className={signedClassName} onClick={() => { trackPurchaseClick('OrderClick', placement); onOrderClick?.(); }}>
         {children}
       </BookButton>
-      <BookButton href={amazon.url} target="_blank" rel="noopener noreferrer" variant={amazonVariant} className={amazonClassName} onClick={() => trackPurchaseClick('AmazonClick', placement, amazon.store)}>
+      <BookButton href={amazon.url} target="_blank" rel="noopener noreferrer" variant={amazonVariant} className={amazonClassName} onClick={() => trackAmazonClick(placement, amazon)}>
         Buy on Amazon
       </BookButton>
       <BookButton href={FLIPKART_URL} target="_blank" rel="noopener noreferrer" variant={amazonVariant} className={flipkartClassName} onClick={() => trackPurchaseClick('FlipkartClick', placement, 'flipkart')}>

@@ -3,11 +3,11 @@
 import { connectToDatabase } from './utils/mongodb.js';
 import { buffer } from 'micro';
 import nodemailer from 'nodemailer';
+import { AMAZON_URL } from '../src/config/amazonIndia.js';
 
 const FROM = 'Rituraj Verma <support@riturajverma.com>';
 const SAMPLE_URL = 'https://riturajverma.com/Raghav-Kartikeya-Sample-Chapters.pdf';
 const SIGNED_URL = 'https://riturajverma.com';
-const AMAZON_URL = 'https://www.amazon.in/dp/9358984015';
 
 async function sendWelcomeEmail(to) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;

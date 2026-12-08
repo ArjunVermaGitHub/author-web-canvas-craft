@@ -6,7 +6,7 @@ import SignedCopyOrderFlow from '@/components/SignedCopyOrderFlow';
 import VisitorCounter from '@/components/VisitorCounter';
 import { BOOK_TITLE, TOTAL_PRICE } from '@/config/book';
 import { READER_REVIEWS } from '@/data/readerReviews';
-import { getBrowserAmazonStore, trackPurchaseClick } from '@/lib/purchase';
+import { getBrowserAmazonStore, trackPurchaseClick, trackAmazonClick } from '@/lib/purchase';
 import { selectSignedCopyReviews } from '@/lib/signedCopyReviews';
 
 const reviews = selectSignedCopyReviews();
@@ -55,7 +55,7 @@ const SignedCopy = () => {
           </div>
         </section>
         <div className="site-container py-4">
-          <a href={amazon.url} target="_blank" rel="noopener noreferrer" onClick={() => trackPurchaseClick('AmazonClick', 'landing', amazon.store)} className="inline-flex min-h-[44px] items-center underline underline-offset-4">Prefer Amazon? Order there instead</a>
+          <a href={amazon.url} target="_blank" rel="noopener noreferrer" onClick={() => trackAmazonClick('landing', amazon)} className="inline-flex min-h-[44px] items-center underline underline-offset-4">Prefer Amazon? Order there instead</a>
           <p className="text-sm text-lapis/70">As an Amazon Associate I earn from qualifying purchases.</p>
         </div>
       </main>

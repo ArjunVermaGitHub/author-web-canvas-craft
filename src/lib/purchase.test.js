@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { selectAmazonStore, selectEbookUrl, trackPurchaseClick, trackOrderSaved } from './purchase';
-import { AMAZON_STORES, AMAZON_URL, AMAZON_EBOOK_URL, AMAZON_EBOOK_INTL_URL } from '../config/amazon';
+import { selectAmazonStore, selectEbookUrl, trackPurchaseClick, trackOrderSaved, trackAmazonClick, amazonClickEvent, resetAmazonClickDedupe } from './purchase';
+import { AMAZON_STORES, AMAZON_URL, AMAZON_EBOOK_URL, AMAZON_EBOOK_INTL_URL, AMAZON_INDIA_TAG, isTaggedAmazonIndiaUrl } from '../config/amazon';
 import { FLIPKART_URL, TOTAL_PRICE } from '../config/book';
 
 describe('purchase destinations', () => {
@@ -57,7 +57,7 @@ describe('optional Meta click tracking', () => {
     trackPurchaseClick('AmazonClick', 'hero', 'United States', pixel);
     expect(calls).toEqual([
       ['trackCustom', 'OrderClick', { placement: 'sticky_bar' }],
-      ['trackCustom', 'AmazonClick', { placement: 'hero', store: 'United States' }],
+      ['trackCustom', 'AmazonIntlClick', { placement: 'hero', store: 'United States' }],
     ]);
   });
   test('does not interrupt navigation without a pixel or when it fails', () => {
@@ -262,4 +262,74 @@ test('Clarity purchase click fires even when Meta is absent', () => {
   trackPurchaseClick('CheckoutStarted', 'home');
   expect(calls).toEqual([['event', 'amazon_click'], ['event', 'kindle_click'], ['event', 'flipkart_click'], ['event', 'signed_copy_click']]);
  } finally { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; }
+});
+
+describe('AmazonClick counts only tagged Amazon India paperback clicks', () => {
+  const india = { store: 'India', url: AMAZON_URL };
+  const collect = () => { const calls = []; return { calls, pixel: (...args) => calls.push(args) }; };
+
+  test('the India paperback link carries the Associates tag and review links do not qualify', () => {
+    const url = new URL(AMAZON_URL);
+    expect(url.hostname).toBe('www.amazon.in');
+    expect(url.pathname).toContain('/dp/9358984015');
+    expect(AMAZON_INDIA_TAG).toBe('raghavlink1-21');
+    expect(url.searchParams.get('tag')).toBe('raghavlink1-21');
+    expect(isTaggedAmazonIndiaUrl(AMAZON_URL)).toBe(true);
+    expect(selectAmazonStore('en-IN', 'Asia/Kolkata').url).toBe(AMAZON_URL);
+    expect(isTaggedAmazonIndiaUrl('https://www.amazon.in/dp/9358984015')).toBe(false);
+    expect(isTaggedAmazonIndiaUrl('https://www.amazon.in/gp/customer-reviews/R2WK37XLPVN6AW?tag=raghavlink1-21')).toBe(false);
+    expect(isTaggedAmazonIndiaUrl('https://www.amazon.com/dp/9358987448?tag=raghavlink1-21')).toBe(false);
+    expect(isTaggedAmazonIndiaUrl('not a url')).toBe(false);
+  });
+  test('India fires AmazonClick with the tagged URL', () => {
+    resetAmazonClickDedupe();
+    const { calls, pixel } = collect();
+    expect(amazonClickEvent('India', AMAZON_URL)).toBe('AmazonClick');
+    expect(trackAmazonClick('home_hero', india, pixel, { utm_content: 'gift_ad' }, 'page-1')).toBe(true);
+    expect(calls).toEqual([['trackCustom', 'AmazonClick', { placement: 'home_hero', store: 'India', utm_content: 'gift_ad' }]]);
+  });
+  test('every other Amazon store fires AmazonIntlClick with the same data, never AmazonClick', () => {
+    resetAmazonClickDedupe();
+    for (const [store, url] of AMAZON_STORES) {
+      const { calls, pixel } = collect();
+      expect(amazonClickEvent(store, url)).toBe('AmazonIntlClick');
+      trackAmazonClick('home_hero', { store, url }, pixel, { utm_content: 'gift_ad' }, 'page-1');
+      expect(calls).toEqual([['trackCustom', 'AmazonIntlClick', { placement: 'home_hero', store, utm_content: 'gift_ad' }]]);
+    }
+    expect(amazonClickEvent('India', 'https://www.amazon.in/dp/9358984015')).toBe('AmazonIntlClick');
+    const { calls, pixel } = collect();
+    trackPurchaseClick('AmazonClick', 'hero', 'Germany', pixel);
+    trackPurchaseClick('AmazonClick', 'hero', undefined, pixel);
+    expect(calls.map(call => call[1])).toEqual(['AmazonIntlClick', 'AmazonIntlClick']);
+  });
+  test('fires once per click and once per page view per placement', () => {
+    resetAmazonClickDedupe();
+    const { calls, pixel } = collect();
+    expect(trackAmazonClick('home_hero', india, pixel, undefined, 'page-1')).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(trackAmazonClick('home_hero', india, pixel, undefined, 'page-1')).toBe(false);
+    expect(trackAmazonClick('home_hero', india, pixel, undefined, 'page-1')).toBe(false);
+    expect(calls).toHaveLength(1);
+    expect(trackAmazonClick('home_sticky', india, pixel, undefined, 'page-1')).toBe(true);
+    expect(trackAmazonClick('home_hero', india, pixel, undefined, 'page-2')).toBe(true);
+    expect(calls.map(call => call[2].placement)).toEqual(['home_hero', 'home_sticky', 'home_hero']);
+  });
+  test('the country list counts each store once', () => {
+    resetAmazonClickDedupe();
+    const { calls, pixel } = collect();
+    trackAmazonClick('country_list', { store: AMAZON_STORES[0][0], url: AMAZON_STORES[0][1] }, pixel, undefined, 'page-1');
+    trackAmazonClick('country_list', { store: AMAZON_STORES[1][0], url: AMAZON_STORES[1][1] }, pixel, undefined, 'page-1');
+    trackAmazonClick('country_list', { store: AMAZON_STORES[0][0], url: AMAZON_STORES[0][1] }, pixel, undefined, 'page-1');
+    expect(calls.map(call => call[2].store)).toEqual(['United States', 'United Kingdom']);
+  });
+  test('Kindle clicks stay EbookClick', () => {
+    const { calls, pixel } = collect();
+    trackPurchaseClick('EbookClick', 'hero', undefined, pixel);
+    expect(calls).toEqual([['trackCustom', 'EbookClick', { placement: 'hero' }]]);
+  });
+  test('never throws or blocks the link when the pixel is absent or failing', () => {
+    resetAmazonClickDedupe();
+    expect(() => trackAmazonClick('home_hero', india, undefined, undefined, 'page-1')).not.toThrow();
+    expect(() => trackAmazonClick('header', india, () => { throw new Error('blocked'); }, undefined, 'page-1')).not.toThrow();
+  });
 });
