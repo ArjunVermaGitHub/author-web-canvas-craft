@@ -3,13 +3,15 @@
 import { connectToDatabase } from './utils/mongodb.js';
 import { buffer } from 'micro';
 import nodemailer from 'nodemailer';
-import { AMAZON_URL } from '../src/config/amazonIndia.js';
+
+// Email must not contain Amazon Associates affiliate links.
+const AMAZON_URL = 'https://www.amazon.in/dp/9358984015';
 
 const FROM = 'Rituraj Verma <support@riturajverma.com>';
 const SAMPLE_URL = 'https://riturajverma.com/Raghav-Kartikeya-Sample-Chapters.pdf';
 const SIGNED_URL = 'https://riturajverma.com';
 
-async function sendWelcomeEmail(to) {
+export async function sendWelcomeEmail(to) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
     console.error('Welcome email not sent: SMTP environment variables are missing');
