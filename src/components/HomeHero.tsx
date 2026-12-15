@@ -1,7 +1,6 @@
 import backgroundDesktop from '@/assets/hero-background-desktop.webp.asset.json';
 import backgroundMobile from '@/assets/hero-background-mobile.webp.asset.json';
-import coverDesktop from '@/assets/hero-cover-desktop.webp.asset.json';
-import coverMobile from '@/assets/hero-cover-mobile.webp.asset.json';
+import AnimatedHeroCover from './AnimatedHeroCover';
 import BookButton from './BookButton';
 import HomeTrailer from './HomeTrailer';
 import AmazonPurchaseButton from './AmazonPurchaseButton';
@@ -19,7 +18,7 @@ export default function HomeHero() {
     <div className="conversion-hook"><p className="text-accent text-sm font-semibold mb-3" title={BOOK_TITLE}>Book 1 · Mythological fantasy · Ages 10+</p>
       <h1 className="conversion-title">He's nine. He can read a script no scholar ever has. Now an immortal warlord is hunting him.</h1>
     </div>
-    <div className="conversion-cover"><img src={mediaUrl(coverMobile)} srcSet={`${mediaUrl(coverMobile)} 768w, ${mediaUrl(coverDesktop)} 1200w`} sizes="(min-width: 1024px) 320px, 104px" decoding="async" alt={`${BOOK_TITLE} — book cover`} width={1200} height={1920} {...{ fetchpriority: "high" }} className="w-full h-auto border border-accent" /></div>
+    <div className="conversion-cover"><AnimatedHeroCover /></div>
     <div className="conversion-price"><a href="#reviews" className="min-h-11 flex flex-col justify-center text-accent text-sm"><span>★★★★½ {AMAZON_RATING} from {AMAZON_RATING_COUNT} Amazon ratings</span><span className="text-secondary underline underline-offset-4">{READER_REVIEWS.length} reader reviews</span></a>
     </div>
     <div id="home-hero-cta" className="conversion-cta">

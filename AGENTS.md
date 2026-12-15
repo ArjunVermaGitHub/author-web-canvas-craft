@@ -22,6 +22,7 @@
 
 - Build prerenders sitemap routes via `scripts/prerender.mjs`; vercel.json keeps root-relative assets/API rules first, serves prerendered files, 301s duplicates, 404s the rest; head tags use `SeoHead`. Why: per-page crawlable HTML and real 404s.
 - Public page structure and presentation rules live in `src/AGENTS.md`. Why: keep scoped guidance beside the frontend.
+- AnimatedHeroCover owns the homepage loop, motion preference and original-cover fallback using asset pointers. Why: isolate cover playback from buying and tracking.
 
 <!-- LOVABLE:BEGIN -->
 - Razorpay requires both server keys; raw-body HMAC and atomic capture updates live in `api/razorpay-*` and `api/utils/razorpay.js`. Why: keyless sites retain UPI and duplicate/unverified payments never count as purchases.
