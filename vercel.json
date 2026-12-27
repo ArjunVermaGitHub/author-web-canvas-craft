@@ -375,6 +375,21 @@
       }
     },
     {
+      "src": "/sign/",
+      "status": 301,
+      "headers": {
+        "Location": "/sign"
+      }
+    },
+    {
+      "src": "/sign",
+      "dest": "/sign/index.html",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
       "handle": "filesystem"
     },
     {

@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moonwell confidentiality agreement</title><style>
+:root{--b:#eef1f6;--c:#fff;--t:#1d2430;--m:#5b6575;--l:#b9c2d0;--a:#2a5c9a}
+*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--t);font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 14px 48px}
+.k{background:var(--c);border:1px solid #d5dbe5;border-radius:10px;padding:16px;margin-bottom:12px}
+h1{font-size:23px;line-height:1.25;margin:0 0 6px}p{margin:0}ol{margin:0;padding-left:22px}li{margin-bottom:10px}
+label,.lab{display:block;font-weight:600;margin-bottom:6px}.h{color:var(--m);font-size:14px;margin-top:6px}
+input[type=text]{width:100%;font:inherit;color:var(--t);background:#fff;border:1px solid var(--l);border-radius:8px;padding:10px;min-height:46px}
+.o{display:flex;gap:10px;align-items:flex-start;font-weight:400;padding:8px 0;margin:0}.o input{width:20px;height:20px;margin:2px 0 0;flex:none}
+#pad{display:block;width:100%;height:190px;border:2px dashed var(--l);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+button{font:inherit;font-weight:600;border-radius:8px;min-height:46px;padding:10px 22px;border:0;background:var(--a);color:#fff}
+button.s{background:none;color:var(--a);padding:10px 4px}button:disabled{opacity:.6}#go{width:100%}
+#e{color:#b3262b;font-weight:600;margin:0 0 10px}[hidden]{display:none!important}
+</style></head><body><main id="m">
+<div class="k"><h1>Raghav Kartikeya and the Moonwell: confidentiality agreement</h1><p>Please read this, then sign with your finger. Rituraj will send you the book after that.</p></div>
+<div class="k"><p class="lab">What you are agreeing to</p><ol><li>I understand that this book has not been published, and that the story, the characters and the words belong to the author, Rituraj Verma.</li><li>I will read it only to give the author feedback.</li><li>I will not copy, forward, post or upload any part of it. That includes photos of pages, social media, websites and AI tools.</li><li>I will not tell other people the plot, the surprises or the ending until the book is published.</li><li>I will delete or return my copy if the author asks.</li><li>If a copy gets out by accident, I will tell the author as soon as I can.</li><li>If I am signing for a reader under 18, I agree to all of this for both of us. The reader can always talk about the book with me.</li><li>This agreement ends when the book is published. The book is still protected by copyright after that.</li></ol></div>
+<div class="k"><p class="lab">Who are you signing for?</p>
+<label class="o"><input type="radio" name="who" value="adult" checked>Myself. I am 18 or over</label>
+<label class="o"><input type="radio" name="who" value="parent">A reader under 18. I am their parent or guardian</label></div>
+<div class="k"><label for="name">Your full name</label><input type="text" id="name" autocomplete="name" maxlength="80">
+<div id="cw" hidden style="margin-top:14px"><label for="child">The young reader's first name</label><input type="text" id="child" autocomplete="off" maxlength="40"></div></div>
+<div class="k"><p class="lab">Your signature</p><canvas id="pad" role="img" aria-label="Box to sign in with your finger"></canvas>
+<div class="row"><span class="h" id="hint">Sign in the box with your finger or mouse.</span><button class="s" id="clear" type="button">Clear</button></div>
+<label class="o"><input type="checkbox" id="typed">I can't draw a signature. Use my typed name instead</label></div>
+<div class="k"><label class="o"><input type="checkbox" id="agree">I have read the agreement and I agree to it</label></div>
+<p id="e" role="alert"></p><button id="go" type="button">Sign the agreement</button>
+</main><script>
+var SAVE='https://script.google.com/macros/s/AKfycbz761qZ1HBj5m2srVnoBLTYNnTen6WpPnRNrv5A1C7ZJY-9cNCVUFMwrloGqhS90bZ5/exec';
+var $=function(i){return document.getElementById(i)},pad=$('pad'),g=pad.getContext('2d'),strokes=[],cur=null;
+function draw(){var r=window.devicePixelRatio||1,w=pad.clientWidth,h=pad.clientHeight;pad.width=w*r;pad.height=h*r;g.setTransform(r,0,0,r,0,0);ink(g)}
+function ink(c){c.lineWidth=2.6;c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle='#14203a';strokes.forEach(function(s){c.beginPath();if(s.length===1){c.arc(s[0][0],s[0][1],1.6,0,7);c.fill();return}c.moveTo(s[0][0],s[0][1]);for(var i=1;i<s.length;i++)c.lineTo(s[i][0],s[i][1]);c.stroke()})}
+function at(e){var b=pad.getBoundingClientRect();return[e.clientX-b.left-pad.clientLeft,e.clientY-b.top-pad.clientTop]}
+pad.addEventListener('pointerdown',function(e){if($('typed').checked)return;e.preventDefault();$('e').textContent='';try{pad.setPointerCapture(e.pointerId)}catch(x){}cur=[at(e)];strokes.push(cur);draw()});
+pad.addEventListener('pointermove',function(e){if(!cur)return;e.preventDefault();cur.push(at(e));draw()});
+['pointerup','pointercancel'].forEach(function(n){pad.addEventListener(n,function(){cur=null})});
+window.addEventListener('resize',draw);
+$('clear').onclick=function(){strokes=[];draw()};
+$('typed').onchange=function(){pad.hidden=$('clear').hidden=this.checked;$('hint').textContent=this.checked?'Your typed name will be your signature.':'Sign in the box with your finger or mouse.';if(!this.checked)draw()};
+function who(){return document.querySelector('input[name=who]:checked').value}
+document.querySelectorAll('input[name=who]').forEach(function(x){x.onchange=function(){$('cw').hidden=who()!=='parent'}});
+function size(){var n=0;strokes.forEach(function(s){for(var i=1;i<s.length;i++)n+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1])});return n}
+function picture(){var c=document.createElement('canvas'),x=c.getContext('2d');
+ if($('typed').checked){c.width=900;c.height=300;x.fillStyle='#fff';x.fillRect(0,0,900,300);x.fillStyle='#14203a';var f=90,t=$('name').value.trim();do{x.font='italic '+f+'px Georgia,serif';f-=4}while(x.measureText(t).width>840&&f>14);x.textBaseline='middle';x.fillText(t,30,150)}
+ else{var a=1e9,b=1e9,p=0,q=0;strokes.forEach(function(s){s.forEach(function(z){a=Math.min(a,z[0]);b=Math.min(b,z[1]);p=Math.max(p,z[0]);q=Math.max(q,z[1])})});var w=Math.max(p-a+24,120),h=Math.max(q-b+24,60),k=2;c.width=w*k;c.height=h*k;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,(12-a)*k,(12-b)*k);ink(x)}
+ return c.toDataURL('image/png')}
+function stop(m,i){$('e').textContent=m;if(i)$(i).focus()}
+$('go').onclick=function(){var n=$('name').value.trim(),c=$('child').value.trim();$('e').textContent='';
+ if(n.length<3)return stop('Please write your full name.','name');
+ if(who()==='parent'&&!c)return stop("Please write the young reader's first name.",'child');
+ if(!$('typed').checked&&size()<40)return stop('Please sign in the box.');
+ if(!$('agree').checked)return stop('Please tick the box to agree.','agree');
+ var b=this;b.disabled=true;b.textContent='Saving...';
+ var fail=function(m){b.disabled=false;b.textContent='Sign the agreement';stop(m)};
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},60000);
+ fetch(SAVE,{method:'POST',credentials:'omit',redirect:'follow',signal:ctl?ctl.signal:undefined,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:n,child:who()==='parent'?c:'',who:who(),typed:$('typed').checked,agree:true,png:picture()})})
+ .then(function(r){return r.json()}).then(function(r){clearTimeout(tm);if(!r.ok)return fail(r.error||'That did not save. Please try again.');
+  $('m').innerHTML='<div class="k"><h1>Thank you. Your agreement is signed.</h1><p>Rituraj will now send you the book and the link to the reader form. You can close this page.</p></div>';scrollTo(0,0)})
+ .catch(function(){clearTimeout(tm);fail("We couldn't confirm that this saved. Please check your internet connection and try again.")})};
+draw();
+</script></body></html>
