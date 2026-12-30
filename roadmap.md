@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Temporarily hide the AiSensy auto-open WhatsApp chat prompt via `public/aisensyChatWidget.js` (`ENABLED = false`) while leaving the tracking snippet in place. Flip `ENABLED` to `true` to restore the prompt.
 - [x] Fill /characters with the eight author-approved entries in order (Raghav, Tarak, Little Yama, Parashuram, Priya, Dobhal, Maya, Anna) with the optional quote rendered as an italic quoted line, existing portraits given intrinsic width/height and lazy loading, Maya card without a portrait, the author intro under the page heading, and the homepage card line corrected to "His closest friend after Priya is Little Yama". All 317 Bun tests and automatic build pass; prerendered /characters HTML verified through the same SSR render path and browser checks at 390×844 and 1440×900 confirm intro, all seven portraits, quotes, Maya/Anna cards and no horizontal overflow. Not published.
 
 - [x] Add the supplied AiSensy website tracking snippet unchanged in index.html; browser verified asynchronous SDK request and queued initialization with a controlled SDK response. All 311 tests and automatic build pass. Provider receipt unverified; not published.
