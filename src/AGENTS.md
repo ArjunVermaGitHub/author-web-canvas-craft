@@ -1,6 +1,6 @@
 # Frontend rules
 
-- Indus Name Game preserves the supplied sign paths, invented letter mapping and disclaimers verbatim, generates pictures locally, and stays out of homepage teasers. Why: distinguish the game from a decipherment.
+- Indus Name Game preserves the supplied sign paths, invented letter mapping and disclaimers verbatim, generates pictures locally, and stays out of homepage teasers; book purchase links must stay more prominent than links to the game. Why: distinguish the game from a decipherment.
 - Public colours, typography, borders and glow are semantic CSS tokens; every public section uses the single `site-container` (1180px maximum, 32px insets, 20px on phones), including legacy and ad pages. Why: preserve the requested cover-inspired design and consistent alignment without independent section widths.
 - Series routes compose existing sections through PageLayout; books and characters are data-driven from `src/data/characters.ts`, holding only author-approved entries (name, role, description, optional quote, optional portrait with intrinsic sizes) rendered by CharacterList with lazy loading, and an author-supplied page intro passed through PageLayout's intro override. Why: preserve existing content and avoid invented books or people.
 - The shared header shows Reviews, Wiki, World, Author and ordering on desktop, with remaining pages under More; mobile retains all pages in its menu. Resolve page configuration by path. Why: keep ordering focused and page identities independent of navigation order.

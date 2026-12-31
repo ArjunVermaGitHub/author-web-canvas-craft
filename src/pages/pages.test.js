@@ -8,13 +8,13 @@ import { MORE_NAV_PAGES } from '../lib/homeConversion';
 import PageLayout from '../components/PageLayout';
 import NotFound from './NotFound';
 import OwnerInsights from './OwnerInsights';
-const paths = ['/', '/start-here', '/books', '/wiki', '/characters', '/reviews', '/world', '/indus-name-game', '/author', '/media', '/other-books', '/shop'];
+const paths = ['/', '/start-here', '/books', '/wiki', '/characters', '/reviews', '/world', '/author', '/media', '/other-books', '/indus-name-game', '/shop'];
 test('Other Books appears between Media Room and Shop in navigation', () => expect(NAV_PAGES.map(p=>p.path)).toEqual(paths));
 test('home retains exactly eight series teasers without Other Books', () => {
   expect(HOME_TEASER_PAGES.map(p => p.path)).toEqual(['/books', '/wiki', '/characters', '/reviews', '/world', '/author', '/media', '/shop']);
 });
-test('Indus Name Game appears in More immediately after World in the full menu, not in home teasers', () => {
-  expect(NAV_PAGES[NAV_PAGES.findIndex(page => page.path === '/world') + 1].path).toBe('/indus-name-game');
+test('Indus Name Game appears in More immediately after Other Books in the full menu, not in home teasers', () => {
+  expect(NAV_PAGES[NAV_PAGES.findIndex(page => page.path === '/other-books') + 1].path).toBe('/indus-name-game');
   expect(MORE_NAV_PAGES.some(page => page.path === '/indus-name-game')).toBe(true);
   expect(HOME_TEASER_PAGES.some(page => page.path === '/indus-name-game')).toBe(false);
 });

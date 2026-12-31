@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import BookButton from './BookButton';
+import AmazonPurchaseButton from './AmazonPurchaseButton';
 import { INDUS_SIGNS, type IndusSign } from '@/data/indusSigns';
 import { MAX_NAME_LENGTH, hasUnsupportedCharacters, toSignWords } from '@/lib/indusName';
 import { createNameImage } from '@/lib/indusNameImage';
 import { SAMPLE_CHAPTERS_URL } from '@/config/book';
+import { trackPurchaseClick } from '@/lib/purchase';
 
 const SIGN_BY_LETTER = new Map(INDUS_SIGNS.map(sign => [sign.letter, sign]));
 const EXAMPLE_NAME = 'Raghav';
@@ -99,10 +101,22 @@ export default function IndusNameGame() {
           <span>Write it right to left, the way most scholars think the script was read</span>
         </label>
         <div className="mt-4 flex flex-col sm:flex-row gap-4">
-          <BookButton type="button" disabled={isExample} onClick={() => saveImage(false)}>Download as a picture</BookButton>
+          <BookButton type="button" variant="outline" disabled={isExample} onClick={() => saveImage(false)}>Download as a picture</BookButton>
           {canShare && <BookButton type="button" variant="outline" disabled={isExample} onClick={() => saveImage(true)}>Share the picture</BookButton>}
         </div>
         <p role="status" className="mt-3 text-secondary">{message}</p>
+      </div>
+    </section>
+
+    <section className="band-section border-t border-accent/35 final-glow" aria-labelledby="name-game-book">
+      <div className="site-container">
+        <h2 id="name-game-book" className="band-heading">What if someone could read it?</h2>
+        <p className="text-lg max-w-3xl mb-6">In Raghav Kartikeya and the Tablets of Dharma, a nine-year-old from Mumbai can. That part is fiction too.</p>
+        <div className="flex flex-col sm:flex-row gap-4">
+          <AmazonPurchaseButton placement="name-game" />
+          <BookButton href="/shop#buy" variant="outline" onClick={() => trackPurchaseClick('OrderClick', 'name-game')}>Order a signed copy</BookButton>
+        </div>
+        <p className="mt-4"><a className="underline" href={SAMPLE_CHAPTERS_URL} target="_blank" rel="noopener noreferrer">Read the first two chapters free</a></p>
       </div>
     </section>
 
@@ -140,15 +154,5 @@ export default function IndusNameGame() {
       </div>
     </section>
 
-    <section className="band-section border-t border-accent/35 final-glow" aria-labelledby="name-game-book">
-      <div className="site-container">
-        <h2 id="name-game-book" className="band-heading">What if someone could read it?</h2>
-        <p className="text-lg max-w-3xl mb-6">In Raghav Kartikeya and the Tablets of Dharma, a nine-year-old from Mumbai can. That part is fiction too.</p>
-        <div className="flex flex-col sm:flex-row gap-4">
-          <BookButton href={SAMPLE_CHAPTERS_URL} target="_blank" rel="noopener noreferrer">Read the first two chapters free</BookButton>
-          <BookButton href="/books" variant="outline">About the book</BookButton>
-        </div>
-      </div>
-    </section>
   </>;
 }
