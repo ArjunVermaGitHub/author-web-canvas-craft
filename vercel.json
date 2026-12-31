@@ -343,7 +343,7 @@
       }
     },
     {
-      "src": "/(start-here|books|wiki|characters|reviews|world|author|media|other-books|shop|privacy|james-furrington|signed-copy|signed-copy-story)/",
+      "src": "/(start-here|books|wiki|characters|reviews|world|indus-name-game|author|media|other-books|shop|privacy|james-furrington|signed-copy|signed-copy-story)/",
       "status": 301,
       "headers": {
         "Location": "/$1"
@@ -364,7 +364,7 @@
       }
     },
     {
-      "src": "/(start-here|books|wiki|characters|reviews|world|author|media|other-books|shop|privacy|james-furrington|signed-copy|signed-copy-story)",
+      "src": "/(start-here|books|wiki|characters|reviews|world|indus-name-game|author|media|other-books|shop|privacy|james-furrington|signed-copy|signed-copy-story)",
       "dest": "/$1/index.html"
     },
     {

@@ -8,6 +8,7 @@ const jsonLdBlocks = (source) => [...source.matchAll(/<script type="application\
 
 const seoValues = [
   ['/', 'Raghav Kartikeya and the Tablets of Dharma | Rituraj Verma', 'A nine-year-old from Mumbai can read the undeciphered Indus Valley script, and an immortal warlord hunts him for it. Order a signed copy from the author.'],
+  ['/indus-name-game', 'Write Your Name in Indus Valley Signs – Free Name Game', 'Type your name and see it in 26 signs from the undeciphered Indus Valley script. A made-up code for fun, not a translation. Download your name as a picture.'],
   ['/shop', 'Buy Raghav Kartikeya and the Tablets of Dharma – ₹399', 'Order a copy signed by Rituraj Verma for ₹399, delivered in India within 5 days. Or buy on Amazon, Flipkart or Kindle, or read the first two chapters free.'],
   ['/books', 'Raghav Kartikeya and the Tablets of Dharma – Book 1'],
   ['/author', 'Rituraj Verma – Author of the Raghav Kartikeya Series', 'Rituraj Verma is a Mumbai-based debut novelist and the author of Raghav Kartikeya, a mythological fantasy series rooted in the Indus Valley civilisation.'],

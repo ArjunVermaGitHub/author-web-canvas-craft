@@ -23,6 +23,7 @@ const Wiki = lazy(() => import('./pages/Wiki'));
 const Characters = lazy(() => import('./pages/Characters'));
 const Reviews = lazy(() => import('./pages/Reviews'));
 const World = lazy(() => import('./pages/World'));
+const IndusNameGame = lazy(() => import('./pages/IndusNameGame'));
 const Author = lazy(() => import('./pages/Author'));
 const Media = lazy(() => import('./pages/Media'));
 const Shop = lazy(() => import('./pages/Shop'));
@@ -55,6 +56,7 @@ export function AppShell({ router: Router, helmetContext }: { router: (props: { 
           <Route path="/characters" element={<Characters />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/world" element={<World />} />
+          <Route path="/indus-name-game" element={<IndusNameGame />} />
           <Route path="/author" element={<Author />} />
           <Route path="/media" element={<Media />} />
           <Route path="/other-books" element={<OtherBooks />} />
